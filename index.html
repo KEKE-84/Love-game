@@ -337,6 +337,831 @@ size:24
 
 };
 
+/* ---------- ENDING ---------- */
+
+let ending = false;
+
+let particles = [];
+
+/* ---------- HEARTS ---------- */
+
+let hearts=[];
+
+const messages=[
+
+"دوستت دارم 💗",
+"نفسمی ✨",
+"۱۰۲۳ تا دوستت دارم 💖",
+"دلم برات تنگ شده 🥺",
+"بیا بغلم 🤍",
+"یه بوس مال تو 😘",
+"خیلی جذاب هستی 🌸",
+"کیان منتظرته 💕"
+
+];
+
+function spawnHeart(){
+
+let valid=false;
+
+while(!valid){
+
+const cx = Math.floor(Math.random()*cols);
+const cy = Math.floor(Math.random()*rows);
+
+if(cx===0 && cy===0) continue;
+
+const cell = maze[cy][cx];
+
+const openSides =
+(!cell.walls.top)+
+(!cell.walls.right)+
+(!cell.walls.bottom)+
+(!cell.walls.left);
+
+if(openSides>0){
+
+hearts.push({
+
+x:cx*tileSize + tileSize/2 - 10,
+y:cy*tileSize + tileSize/2 - 10,
+float:Math.random()*10
+
+});
+
+valid=true;
+
+}
+
+}
+
+}
+
+const heartCount = Math.floor(Math.random()*3)+3;
+
+for(let i=0;i<heartCount;i++){
+
+spawnHeart();
+
+}
+
+/* ---------- DRAW MAZE ---------- */
+
+function drawMaze(){
+
+maze.flat().forEach(cell=>{
+
+cell.draw();
+
+});
+
+}
+
+/* ---------- TANIN SPRITE ---------- */
+
+function drawPlayer(){
+
+player.step += 0.15;
+
+const bounce = Math.sin(player.step)*1.5;
+
+const x = player.x;
+const y = player.y+bounce;
+
+/* hair */
+
+ctx.fillStyle="#4b2e2b";
+
+ctx.fillRect(x+2,y,18,6);
+
+/* long hair */
+
+ctx.fillRect(x+1,y+5,4,12);
+ctx.fillRect(x+15,y+5,4,12);
+
+/* face */
+
+ctx.fillStyle="#ffe0c7";
+
+ctx.fillRect(x+5,y+5,10,9);
+
+/* dress */
+
+ctx.fillStyle="#ffffff";
+
+ctx.fillRect(x+4,y+14,12,10);
+
+ctx.fillStyle="#d8d8d8";
+
+ctx.fillRect(x+3,y+20,14,4);
+
+}
+
+/* ---------- KIAN SPRITE ---------- */
+
+function drawKian(){
+
+const x = kian.x;
+const y = kian.y;
+
+/* hair */
+
+ctx.fillStyle="#111";
+
+ctx.fillRect(x+3,y,14,4);
+
+/* flow hair */
+
+ctx.fillRect(x+1,y+2,3,3);
+ctx.fillRect(x+16,y+2,3,3);
+
+/* face */
+
+ctx.fillStyle="#ffd7b5";
+
+ctx.fillRect(x+4,y+4,12,10);
+
+/* glasses */
+
+ctx.fillStyle="#000";
+
+ctx.fillRect(x+5,y+7,3,3);
+ctx.fillRect(x+12,y+7,3,3);
+ctx.fillRect(x+8,y+8,4,1);
+
+/* suit */
+
+ctx.fillStyle="#1f2430";
+
+ctx.fillRect(x+4,y+14,12,8);
+
+/* tie */
+
+ctx.fillStyle="#ff4fa3";
+
+ctx.fillRect(x+9,y+14,2,6);
+
+/* legs */
+
+ctx.fillStyle="#111";
+
+ctx.fillRect(x+5,y+22,3,4);
+ctx.fillRect(x+12,y+22,3,4);
+
+}
+
+/* ---------- PIXEL HEART ---------- */
+
+function drawPixelHeart(x,y,size){
+
+ctx.fillStyle="#ff4f9a";
+
+const pixels=[
+
+[1,0],[2,0],[4,0],[5,0],
+[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],
+[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2],
+[1,3],[2,3],[3,3],[4,3],[5,3],
+[2,4],[3,4],[4,4],
+[3,5]
+
+];
+
+pixels.forEach(p=>{
+
+ctx.fillRect(
+x+p[0]*size,
+y+p[1]*size,
+size,
+size
+);
+
+});
+
+}
+
+/* ---------- HEARTS ---------- */
+
+function drawHearts(){
+
+hearts.forEach(h=>{
+
+h.float += 0.03;
+
+const offset = Math.sin(h.float)*6;
+
+ctx.shadowColor="#ff77b7";
+ctx.shadowBlur=18;
+
+drawPixelHeart(
+h.x,
+h.y+offset,
+3
+);
+
+ctx.shadowBlur=0;
+
+});
+
+}
+
+/* ---------- PARTICLES ---------- */
+
+function createParticles(){
+
+for(let i=0;i<40;i++){
+
+particles.push({
+
+x:kian.x + 10,
+y:kian.y + 10,
+
+vx:(Math.random()-0.5)*3,
+vy:-Math.random()*4-1,
+
+life:60,
+
+type:Math.random()>0.5 ? "heart" : "spark"
+
+});
+
+}
+
+}
+
+function drawParticles(){
+
+particles.forEach((p,index)=>{
+
+p.x += p.vx;
+p.y += p.vy;
+
+p.life--;
+
+ctx.globalAlpha = p.life / 60;
+
+if(p.type==="heart"){
+
+drawPixelHeart(p.x,p.y,2);
+
+}else{
+
+ctx.fillStyle="#fff5ff";
+
+ctx.fillRect(p.x,p.y,3,3);
+
+}
+
+ctx.globalAlpha = 1;
+
+if(p.life<=0){
+
+particles.splice(index,1);
+
+}
+
+});
+
+}
+
+/* ---------- MESSAGE ---------- */
+
+function showMessage(text){
+
+const msg=document.getElementById("message");
+
+msg.innerText=text;
+
+msg.style.opacity=1;
+
+setTimeout(()=>{
+
+msg.style.opacity=0;
+
+},3000);
+
+}
+
+/* ---------- COLLISION ---------- */
+
+function canMove(nx,ny){
+
+if(ending) return false;
+
+const cellX = Math.floor((nx + player.size/2)/tileSize);
+const cellY = Math.floor((ny + player.size/2)/tileSize);
+
+if(
+cellX<0 ||
+cellY<0 ||
+cellX>=cols ||
+cellY>=rows
+){
+return false;
+}
+
+const cell = maze[cellY][cellX];
+
+const localX =
+(nx + player.size/2) - cellX*tileSize;
+
+const localY =
+(ny + player.size/2) - cellY*tileSize;
+
+const padding = 7;
+
+if(cell.walls.left && localX<padding)
+return false;
+
+if(cell.walls.right && localX>tileSize-padding)
+return false;
+
+if(cell.walls.top && localY<padding)
+return false;
+
+if(cell.walls.bottom && localY>tileSize-padding)
+return false;
+
+return true;
+
+}
+
+/* ---------- HEART COLLISION ---------- */
+
+function checkHeartCollision(){
+
+hearts.forEach((h,index)=>{
+
+if(
+
+player.x < h.x+25 &&
+player.x+player.size > h.x &&
+player.y < h.y+25 &&
+player.y+player.size > h.y
+
+){
+
+showMessage(
+
+messages[
+Math.floor(Math.random()*messages.length)
+]
+
+);
+
+hearts.splice(index,1);
+
+}
+
+});
+
+}
+
+/* ---------- END ---------- */
+
+function checkKianCollision(){
+
+if(ending) return;
+
+if(
+
+player.x < kian.x+kian.size &&
+player.x+player.size > kian.x &&
+player.y < kian.y+kian.size &&
+player.y+player.size > kian.y
+
+){
+
+ending = true;
+
+showMessage("Finally together 💗");
+
+createParticles();
+
+setInterval(createParticles,700);
+
+}
+
+}
+
+/* ---------- UPDATE ---------- */
+
+function update(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+drawMaze();
+drawHearts();
+drawKian();
+drawPlayer();
+
+checkHeartCollision();
+checkKianCollision();
+
+if(ending){
+
+ctx.fillStyle="rgba(255,182,193,0.18)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+/* hug movement */
+
+player.x += (kian.x - 8 - player.x)*0.05;
+player.y += (kian.y - player.y)*0.05;
+
+/* kiss */
+
+ctx.fillStyle="#ff4f9a";
+
+ctx.fillRect(
+player.x + 20,
+player.y + 8,
+3,
+3
+);
+
+drawParticles();
+
+}
+
+requestAnimationFrame(update);
+
+}
+
+update();
+
+/* ---------- JOYSTICK ---------- */
+
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
+
+let dragging=false;
+
+joystick.addEventListener("touchstart",()=>{
+
+dragging=true;
+
+});
+
+window.addEventListener("touchend",()=>{
+
+dragging=false;
+
+stick.style.left="35px";
+stick.style.top="35px";
+
+});
+
+window.addEventListener("touchmove",(e)=>{
+
+if(!dragging)return;
+
+const touch=e.touches[0];
+
+const rect=joystick.getBoundingClientRect();
+
+let x=touch.clientX-rect.left-25;
+let y=touch.clientY-rect.top-25;
+
+x=Math.max(0,Math.min(70,x));
+y=Math.max(0,Math.min(70,y));
+
+stick.style.left=x+"px";
+stick.style.top=y+"px";
+
+const dx = x - 35;
+const dy = y - 35;
+
+const distance = Math.sqrt(dx*dx + dy*dy);
+
+let moveX = 0;
+let moveY = 0;
+
+if(distance > 5){
+
+moveX = (dx/distance)*2.2;
+moveY = (dy/distance)*2.2;
+
+}
+
+const nextX = player.x + moveX;
+const nextY = player.y + moveY;
+
+if(canMove(nextX,player.y)){
+player.x = nextX;
+}
+
+if(canMove(player.x,nextY)){
+player.y = nextY;
+}
+
+});
+
+</script>
+
+</body>
+</html>border-radius:20px;
+font-size:15px;
+letter-spacing:2px;
+color:white;
+z-index:10;
+border:2px solid rgba(255,255,255,0.15);
+text-shadow:0 0 8px #ff7eb6;
+box-shadow:0 0 25px rgba(255,105,180,0.2);
+}
+
+/* MESSAGE */
+
+#message{
+position:absolute;
+top:80px;
+width:100%;
+text-align:center;
+font-size:24px;
+color:white;
+text-shadow:2px 2px #ff4fa3;
+opacity:0;
+transition:0.5s;
+pointer-events:none;
+z-index:10;
+}
+
+/* JOYSTICK */
+
+#joystick{
+position:absolute;
+bottom:35px;
+left:35px;
+width:120px;
+height:120px;
+background:rgba(255,255,255,0.12);
+border:3px solid rgba(255,255,255,0.2);
+border-radius:50%;
+z-index:10;
+backdrop-filter:blur(3px);
+}
+
+#stick{
+position:absolute;
+left:35px;
+top:35px;
+width:50px;
+height:50px;
+background:white;
+border-radius:50%;
+box-shadow:0 0 15px rgba(255,255,255,0.6);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="ui">
+Find Kian 💗
+</div>
+
+<div id="message"></div>
+
+<div id="joystick">
+<div id="stick"></div>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+
+/* ---------- CANVAS ---------- */
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+/* ---------- GRID ---------- */
+
+const tileSize = 40;
+
+const cols = Math.floor(canvas.width / tileSize);
+const rows = Math.floor(canvas.height / tileSize);
+
+/* ---------- MAZE ---------- */
+
+let maze = [];
+
+class Cell{
+
+constructor(x,y){
+
+this.x = x;
+this.y = y;
+
+this.walls = {
+top:true,
+right:true,
+bottom:true,
+left:true
+};
+
+this.visited = false;
+
+}
+
+draw(){
+
+const px = this.x * tileSize;
+const py = this.y * tileSize;
+
+ctx.strokeStyle = "#ff8fc7";
+ctx.lineWidth = 4;
+
+if(this.walls.top){
+
+ctx.beginPath();
+ctx.moveTo(px,py);
+ctx.lineTo(px+tileSize,py);
+ctx.stroke();
+
+}
+
+if(this.walls.right){
+
+ctx.beginPath();
+ctx.moveTo(px+tileSize,py);
+ctx.lineTo(px+tileSize,py+tileSize);
+ctx.stroke();
+
+}
+
+if(this.walls.bottom){
+
+ctx.beginPath();
+ctx.moveTo(px,py+tileSize);
+ctx.lineTo(px+tileSize,py+tileSize);
+ctx.stroke();
+
+}
+
+if(this.walls.left){
+
+ctx.beginPath();
+ctx.moveTo(px,py);
+ctx.lineTo(px,py+tileSize);
+ctx.stroke();
+
+}
+
+}
+
+}
+
+/* ---------- CREATE GRID ---------- */
+
+for(let y=0;y<rows;y++){
+
+let row=[];
+
+for(let x=0;x<cols;x++){
+
+row.push(new Cell(x,y));
+
+}
+
+maze.push(row);
+
+}
+
+/* ---------- NEIGHBORS ---------- */
+
+function getNeighbors(cell){
+
+const x = cell.x;
+const y = cell.y;
+
+const neighbors=[];
+
+if(y>0 && !maze[y-1][x].visited)
+neighbors.push(maze[y-1][x]);
+
+if(x<cols-1 && !maze[y][x+1].visited)
+neighbors.push(maze[y][x+1]);
+
+if(y<rows-1 && !maze[y+1][x].visited)
+neighbors.push(maze[y+1][x]);
+
+if(x>0 && !maze[y][x-1].visited)
+neighbors.push(maze[y][x-1]);
+
+return neighbors;
+
+}
+
+/* ---------- REMOVE WALLS ---------- */
+
+function removeWalls(a,b){
+
+const dx = a.x - b.x;
+const dy = a.y - b.y;
+
+if(dx===1){
+
+a.walls.left=false;
+b.walls.right=false;
+
+}
+
+if(dx===-1){
+
+a.walls.right=false;
+b.walls.left=false;
+
+}
+
+if(dy===1){
+
+a.walls.top=false;
+b.walls.bottom=false;
+
+}
+
+if(dy===-1){
+
+a.walls.bottom=false;
+b.walls.top=false;
+
+}
+
+}
+
+/* ---------- GENERATE MAZE ---------- */
+
+function generateMaze(){
+
+let stack=[];
+
+let current=maze[0][0];
+
+current.visited=true;
+
+while(true){
+
+const neighbors=getNeighbors(current);
+
+if(neighbors.length){
+
+const next=
+neighbors[
+Math.floor(Math.random()*neighbors.length)
+];
+
+next.visited=true;
+
+stack.push(current);
+
+removeWalls(current,next);
+
+current=next;
+
+}
+else if(stack.length){
+
+current=stack.pop();
+
+}
+else{
+
+break;
+
+}
+
+}
+
+}
+
+generateMaze();
+
+/* ---------- PLAYER = TANIN ---------- */
+
+let player = {
+
+x:20,
+y:20,
+size:20,
+step:0
+
+};
+
+/* ---------- KIAN ---------- */
+
+let kian = {
+
+x:(cols-1)*tileSize+8,
+y:(rows-1)*tileSize+8,
+size:24
+
+};
+
 /* ---------- HEARTS ---------- */
 
 let hearts=[];
